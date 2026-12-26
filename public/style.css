@@ -23,3 +23,35 @@
 @media(min-width:901px) and (max-height:900px){.dashboard{gap:13px;padding:14px 0}.header-inner{height:60px}.hero{min-height:235px}.hero-content{padding-top:21px;padding-bottom:21px}.hero h1{font-size:clamp(34px,4vw,55px)}.card-visual{height:105px}.product-card{min-height:190px}.social-card{min-height:72px}.section-head{margin-bottom:7px}.contract-bar{min-height:54px;padding:7px 13px}.footer-inner{padding:10px 0}}
 @media(min-width:901px) and (max-height:770px){.dashboard{gap:10px;padding:10px 0}.hero{min-height:206px}.hero-content{padding-top:17px;padding-bottom:17px}.hero h1{font-size:clamp(33px,3.8vw,48px);margin:8px 0}.hero p{margin-bottom:12px}.card-visual{height:90px}.product-card{min-height:164px}.social-card{min-height:65px}.contract-bar{min-height:48px}}
 @media(max-width:620px){.contract-bar{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:11px}.contract-address{grid-column:1/-1;grid-row:2;font-size:12px;padding:8px;border-radius:5px;background:#0b0f14}.contract-copy{grid-column:2;grid-row:1;padding:9px 10px}.contract-label h2{font-size:12px}.contract-status{font-size:10px}.contract-glyph{width:30px;height:30px}}
+
+/* Original cinematic asset treatment: all art is local, with no external image URLs. */
+.hero-art.art-motion{inset:0 0 0 43%;background:radial-gradient(ellipse at 63% 50%,#203d56 0%,#101b25 54%,#0d1218 93%);isolation:isolate}
+.hero-art.art-motion::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(90deg,#12171c 0%,#12171cbb 10%,#12171c2e 28%,transparent 49%),linear-gradient(0deg,#070d1766 0%,transparent 24%)}
+.cinematic-art{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0;transform:translate3d(var(--art-x,0px),var(--art-y,0px),0) scale(1.025);transition:transform .65s cubic-bezier(.19,1,.22,1),filter .45s;will-change:transform}
+.hero-image{object-position:center 50%}
+.hero-art:hover .hero-image{transform:translate3d(var(--art-x,0px),var(--art-y,0px),0) scale(1.055)}
+.art-glint{position:absolute;inset:0;pointer-events:none;opacity:.5;z-index:1;background:linear-gradient(116deg,transparent 30%,#b4e7ff0b 44%,#83cfff17 50%,transparent 61%);background-size:230% 100%;animation:art-light 9s ease-in-out infinite}
+@keyframes art-light{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+.product-card.art-motion{isolation:isolate;display:flex;justify-content:flex-end;min-height:205px;background:#0b141f;overflow:hidden}
+.product-card.art-motion .cinematic-visual{position:absolute;inset:0;height:100%;z-index:0;background:linear-gradient(135deg,#102337,#0a1018)}
+.product-card.art-motion .cinematic-visual::before{display:none}
+.product-card.art-motion .cinematic-visual::after{z-index:2;background:linear-gradient(0deg,#080d12 0%,#0b1118f7 18%,#0b1118cc 31%,#0b111840 56%,transparent 77%);mask-image:none}
+.product-card.art-motion .cinematic-art{object-position:center 48%;filter:saturate(.89) contrast(1.04)}
+.product-card.art-motion:hover .cinematic-art{transform:translate3d(var(--art-x,0px),var(--art-y,0px),0) scale(1.075);filter:saturate(1.04) contrast(1.06)}
+.product-card.art-motion .card-content{position:relative;z-index:3;flex:0 0 auto;padding:16px;background:linear-gradient(0deg,#10151be8,#10151b22);min-height:80px;text-shadow:0 2px 8px #000b}
+.product-card.art-motion .card-content h3{color:#f7fbff;font-weight:650}
+.product-card.art-motion .card-content p{color:#b4c0cd}
+.product-card.art-motion .card-actions{text-shadow:none}
+.product-card.art-motion .icon-btn,.product-card.art-motion .open-link{backdrop-filter:blur(10px);background:#101a24bb;border-color:#51657799}
+.product-card.art-motion .open-link:hover,.product-card.art-motion .icon-btn:hover{background:#1b3c58;border-color:#8ad0ff}
+.social-icon{background:radial-gradient(circle at 30% 20%,#2b5b7a99,transparent 55%),linear-gradient(145deg,#182c3f,#08121d);border-color:#3a688c;box-shadow:inset 0 1px 1px #bde8ff31,inset 0 -7px 12px #02080e77,0 4px 12px #0003}
+.social-icon svg{filter:drop-shadow(0 1px 4px #7fcbff44)}
+@media(min-height:850px) and (min-width:901px){.product-card.art-motion{min-height:240px}}
+@media(min-height:1150px) and (min-width:1300px){.product-card.art-motion{min-height:315px}}
+@media(min-width:901px) and (max-height:900px){.product-card.art-motion{min-height:190px}.product-card.art-motion .card-content{min-height:71px;padding:12px 15px}}
+@media(min-width:901px) and (max-height:770px){.product-card.art-motion{min-height:164px}.product-card.art-motion .card-content{min-height:65px;padding:11px 15px}}
+@media(max-width:900px){.product-card.art-motion .card-content{grid-template-columns:1fr auto}}
+@media(max-width:620px){.hero-art.art-motion{position:relative;inset:auto;height:220px}.hero-art.art-motion::after{background:linear-gradient(0deg,#12171c 0%,#12171c22 20%,transparent 40%)}.hero-image{object-position:center}.product-card.art-motion{min-height:228px}.product-card.art-motion .card-content{padding:15px;min-height:78px}}
+@media(prefers-reduced-motion:reduce){.cinematic-art,.hero-art:hover .hero-image,.product-card.art-motion:hover .cinematic-art{transform:none!important;will-change:auto}.art-glint{animation:none!important}}
+/* Fit the complete hero sculpture rather than clipping the brand at wide viewport ratios. */
+@media(min-width:621px){.hero-art.art-motion{background:#0b1118}.hero-art.art-motion .hero-image{width:auto;height:100%;left:auto;right:0;object-fit:contain;object-position:right center;transform-origin:75% 50%}.hero-art.art-motion::after{background:linear-gradient(90deg,#12171c 0%,#12171caa 9%,transparent 29%),linear-gradient(0deg,#070d1733 0%,transparent 24%)}}

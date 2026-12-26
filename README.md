@@ -15,7 +15,7 @@ Abre http://localhost:3000. Para desarrollo local, SQLite guarda datos en `data/
 ## Arquitectura
 - HTTP Node.js: API real, redirecciones 302 registradas, autenticación de administrador con sesión aleatoria HttpOnly y SameSite, validación de origen y límite de intentos.
 - PostgreSQL por `DATABASE_URL` (recomendado en producción); SQLite es una alternativa de desarrollo, no persistencia durable en un servicio Render gratuito.
-- Three.js: geometrías 3D originales, superficies metálicas, iluminación, entorno de reflexión, partículas y animación por puntero; figuras abstractas, globo, cohete y velas decorativas. Las velas no representan precios reales.
+- Arte cinematográfico original: cuatro renders de alto detalle (Hero, Website, Launchpad y Trading App) en WebP local; composición a sangre, movimiento por puntero, reflejos animados y respeto al movimiento reducido. Las velas son ilustrativas y no representan precios reales. El render geométrico anterior queda en el repositorio pero no se utiliza en la portada.
 - UI responsive, respeto a movimiento reducido, alternativa no-WebGL, copia de enlaces y navegación a destinos oficiales.
 - Contador de redirecciones (no de usuarios únicos), privado en /admin.
 
@@ -34,3 +34,7 @@ El acabado visual debe comprobarse en navegador con GPU y dispositivos reales. N
 ## Configurar el CA desde GitHub
 
 Edita `src/config/token.json` en la rama `main`. Sustituye el valor vacío de `contractAddress` por la dirección completa del contrato (Solana base58 de 32 bytes o EVM hexadecimal de 20 bytes). Guarda el commit: Render ejecuta un despliegue automático, y la portada obtiene el CA mediante `GET /api/config`. Si está vacío, el botón Copy CA permanece deshabilitado. La validación es de formato, no una confirmación on-chain de la identidad del contrato.
+
+## Recursos visuales
+
+Los cuatro WebP están en `public/art/`. Se sirven desde Node mediante rutas explícitas. Las ilustraciones originales no son capturas ni recortes de una maqueta.

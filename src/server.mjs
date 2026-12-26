@@ -7,8 +7,8 @@ import { makeStore } from './store.mjs';
 import { validateLink } from './defaults.mjs';
 import { readTokenConfig, normalizeTokenConfig } from './token-config.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const files=new Map([['/','public/index.html'],['/admin','public/admin.html'],['/style.css','public/style.css'],['/app.js','public/app.js'],['/scene.js','public/scene.js'],['/admin.js','public/admin.js'],['/favicon.svg','public/favicon.svg'],['/vendor/three.module.js','node_modules/three/build/three.module.js']]);
-const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml'};
+const files=new Map([['/','public/index.html'],['/admin','public/admin.html'],['/style.css','public/style.css'],['/app.js','public/app.js'],['/scene.js','public/scene.js'],['/admin.js','public/admin.js'],['/favicon.svg','public/favicon.svg'],['/vendor/three.module.js','node_modules/three/build/three.module.js'],['/art-motion.js','public/art-motion.js'],['/art/hero.webp','public/art/hero.webp'],['/art/website.webp','public/art/website.webp'],['/art/launchpad.webp','public/art/launchpad.webp'],['/art/trading.webp','public/art/trading.webp']]);
+const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp'};
 function send(res,status,value,extra={}){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...extra});res.end(JSON.stringify(value));}
 async function body(req){let size=0;const parts=[];for await(const chunk of req){size+=chunk.length;if(size>8192)throw new Error('Request too large');parts.push(chunk);}try{return JSON.parse(Buffer.concat(parts).toString());}catch{throw new Error('Invalid JSON');}}
 const digest=s=>createHash('sha256').update(s).digest();
