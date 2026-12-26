@@ -38,3 +38,5 @@ Edita `src/config/token.json` en la rama `main`. Sustituye el valor vacío de `c
 ## Recursos visuales
 
 Los cuatro WebP están en `public/art/`. Se sirven desde Node mediante rutas explícitas. Las ilustraciones originales no son capturas ni recortes de una maqueta.
+
+La portada renderiza las tarjetas y el CA directamente desde el servidor. La hoja de estilos se incluye en el HTML y el módulo de interacción tiene una ruta versionada. HTML, CSS y JS se sirven sin caché para evitar mezclar versiones.

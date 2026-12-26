@@ -6,8 +6,9 @@ import { randomBytes, randomUUID, createHash, timingSafeEqual } from 'node:crypt
 import { makeStore } from './store.mjs';
 import { validateLink } from './defaults.mjs';
 import { readTokenConfig, normalizeTokenConfig } from './token-config.mjs';
+import { renderDashboard } from './dashboard.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const files=new Map([['/','public/index.html'],['/admin','public/admin.html'],['/style.css','public/style.css'],['/app.js','public/app.js'],['/scene.js','public/scene.js'],['/admin.js','public/admin.js'],['/favicon.svg','public/favicon.svg'],['/vendor/three.module.js','node_modules/three/build/three.module.js'],['/art-motion.js','public/art-motion.js'],['/art/hero.webp','public/art/hero.webp'],['/art/website.webp','public/art/website.webp'],['/art/launchpad.webp','public/art/launchpad.webp'],['/art/trading.webp','public/art/trading.webp']]);
+const files=new Map([['/','public/index.html'],['/admin','public/admin.html'],['/style.css','public/style.css'],['/app.js','public/app.js'],['/dashboard-v3.js','public/app.js'],['/art-motion-v3.js','public/art-motion.js'],['/scene.js','public/scene.js'],['/admin.js','public/admin.js'],['/favicon.svg','public/favicon.svg'],['/vendor/three.module.js','node_modules/three/build/three.module.js'],['/art-motion.js','public/art-motion.js'],['/art/hero.webp','public/art/hero.webp'],['/art/website.webp','public/art/website.webp'],['/art/launchpad.webp','public/art/launchpad.webp'],['/art/trading.webp','public/art/trading.webp']]);
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp'};
 function send(res,status,value,extra={}){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...extra});res.end(JSON.stringify(value));}
 async function body(req){let size=0;const parts=[];for await(const chunk of req){size+=chunk.length;if(size>8192)throw new Error('Request too large');parts.push(chunk);}try{return JSON.parse(Buffer.concat(parts).toString());}catch{throw new Error('Invalid JSON');}}
@@ -70,9 +71,14 @@ export async function createApp({store,tokenConfig,adminPassword=process.env.ADM
         }
         return send(res,404,{error:'Unknown admin endpoint'});
       }
+      if((method==='GET'||method==='HEAD')&&u.pathname==='/'){
+        const [template,style,rows]=await Promise.all([readFile(resolve(root,'public/index.html'),'utf8'),readFile(resolve(root,'public/style.css'),'utf8'),store.list()]);
+        const html=renderDashboard(template,style,rows,publicTokenConfig);
+        res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store, max-age=0, must-revalidate','Pragma':'no-cache','Expires':'0'});return res.end(method==='HEAD'?undefined:html);
+      }
       if((method==='GET'||method==='HEAD')&&files.has(u.pathname)){
         const path=resolve(root,files.get(u.pathname));const data=await readFile(path);
-        res.writeHead(200,{'Content-Type':types[extname(path)],'Cache-Control':extname(path)==='.html'?'no-cache':'public, max-age=3600'});return res.end(method==='HEAD'?undefined:data);
+        res.writeHead(200,{'Content-Type':types[extname(path)],'Cache-Control':['.html','.css','.js'].includes(extname(path))?'no-store, max-age=0, must-revalidate':'public, max-age=3600'});return res.end(method==='HEAD'?undefined:data);
       }
       return send(res,404,{error:'Not found'});
     }catch(error){if(res.headersSent)return res.end();const known=/Invalid|Enter a valid|Only HTTPS|Position must|Enabled must|Name or description|Request too large/.test(error.message);if(!known)console.error('Request failed:',error.code||error.name);return send(res,known?400:503,{error:known?error.message:'Service temporarily unavailable'});}

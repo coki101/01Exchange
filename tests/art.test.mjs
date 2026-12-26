@@ -12,8 +12,8 @@ test('All four original WebP graphics are served with valid binary MIME and the 
    const response=await fetch(base+'/art/'+name+'.webp');assert.equal(response.status,200);assert.equal(response.headers.get('content-type'),'image/webp');
    const data=Buffer.from(await response.arrayBuffer());assert.equal(data.toString('ascii',0,4),'RIFF');assert.equal(data.toString('ascii',8,12),'WEBP');assert.ok(data.length>10000);
   }
-  const html=await(await fetch(base+'/')).text();assert.match(html,/art\/hero.webp/);assert.doesNotMatch(html,/hero-scene/);
-  const js=await(await fetch(base+'/app.js')).text();assert.match(js,/art-motion.js/);assert.doesNotMatch(js,/initScenes/);
-  assert.equal((await fetch(base+'/art-motion.js')).status,200);
+  const html=await(await fetch(base+'/')).text();assert.match(html,/art\/hero.webp/);assert.match(html,/art\/website.webp/);assert.match(html,/art\/launchpad.webp/);assert.match(html,/art\/trading.webp/);assert.doesNotMatch(html,/hero-scene|Loading products|Loading community/);assert.match(html,/<style>/);assert.match(html,/dashboard-v3.js/);
+  const response=await fetch(base+'/dashboard-v3.js');assert.match(response.headers.get('cache-control'),/no-store/);const js=await response.text();assert.match(js,/art-motion-v3.js/);assert.doesNotMatch(js,/initScenes|replaceChildren/);
+  assert.equal((await fetch(base+'/art-motion-v3.js')).status,200);
  }finally{await new Promise(r=>app.close(r));}
 });
