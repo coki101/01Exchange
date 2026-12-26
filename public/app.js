@@ -14,7 +14,21 @@ function actions(l){const row=el('div','card-actions');const button=el('button',
 const link=el('a','open-link','↗');link.href='/go/'+encodeURIComponent(l.id);link.rel='noopener noreferrer';link.target='_blank';link.title='Open '+l.name;link.setAttribute('aria-label',link.title);row.append(button,link);return row;}
 function product(l){const card=el('article','product-card');const visual=el('div','card-visual');const scene=el('div','scene');scene.dataset.scene=l.id;scene.setAttribute('aria-hidden','true');scene.append(el('div','fallback-art',symbols[l.id]||'◇'));visual.append(scene);const info=el('div','card-content');const text=el('div');text.append(el('h3','',l.name),el('p','',l.description));info.append(text,actions(l));card.append(visual,info);return card;}
 function social(l){const card=el('article','social-card');const symbol=el('span','social-icon');symbol.setAttribute('aria-hidden','true');if(icons[l.id])symbol.innerHTML=icons[l.id];else symbol.textContent='↗';const info=el('div','social-info');info.append(el('h3','',l.name),el('p','',l.description));card.append(symbol,info,actions(l));return card;}
+async function loadContract(){
+ const address=$('#contract-address'),status=$('#contract-status'),button=$('#copy-ca');
+ try{
+  const res=await fetch('/api/config',{cache:'no-store'});if(!res.ok)throw Error('Network error');
+  const data=await res.json();
+  if(data.status!=='configured'||!data.contractAddress){address.textContent='Not configured';status.textContent='Awaiting contract address';return;}
+  address.textContent=data.contractAddress;status.textContent='Configured';button.disabled=false;
+  button.addEventListener('click',async()=>{
+   try{await navigator.clipboard.writeText(data.contractAddress);notify('Contract address copied');}
+   catch{const selection=window.getSelection();const range=document.createRange();range.selectNodeContents(address);selection.removeAllRanges();selection.addRange(range);notify('Address selected. Use your device’s Copy command.');}
+  });
+ }catch{address.textContent='Unavailable';status.textContent='Could not load contract address';}
+}
 async function boot(){
+ void loadContract();
  $('#year').textContent=new Date().getFullYear();
  try{
  const res=await fetch('/api/links');if(!res.ok)throw Error('Network error');const links=await res.json();

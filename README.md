@@ -30,3 +30,7 @@ La primera ejecución crea la tabla y los seis enlaces de forma idempotente. Des
 ## Seguridad y validación
 `npm test`: rutas, nueve recursos, destinos exactos, registro de redirecciones, acceso privado, logout, origen, validación URL, persistencia tras reinicio y ausencia de contraseña por defecto. El servidor no guarda los IP de visitantes en la base de datos. Sesiones de administrador expiran a 8 h y al reiniciar.
 El acabado visual debe comprobarse en navegador con GPU y dispositivos reales. No se afirma calidad AAA certificada ni tiempos de frame concretos sin medición.
+
+## Configurar el CA desde GitHub
+
+Edita `src/config/token.json` en la rama `main`. Sustituye el valor vacío de `contractAddress` por la dirección completa del contrato (Solana base58 de 32 bytes o EVM hexadecimal de 20 bytes). Guarda el commit: Render ejecuta un despliegue automático, y la portada obtiene el CA mediante `GET /api/config`. Si está vacío, el botón Copy CA permanece deshabilitado. La validación es de formato, no una confirmación on-chain de la identidad del contrato.

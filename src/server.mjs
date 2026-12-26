@@ -5,13 +5,15 @@ import { fileURLToPath } from 'node:url';
 import { randomBytes, randomUUID, createHash, timingSafeEqual } from 'node:crypto';
 import { makeStore } from './store.mjs';
 import { validateLink } from './defaults.mjs';
+import { readTokenConfig, normalizeTokenConfig } from './token-config.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const files=new Map([['/','public/index.html'],['/admin','public/admin.html'],['/style.css','public/style.css'],['/app.js','public/app.js'],['/scene.js','public/scene.js'],['/admin.js','public/admin.js'],['/favicon.svg','public/favicon.svg'],['/vendor/three.module.js','node_modules/three/build/three.module.js']]);
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml'};
 function send(res,status,value,extra={}){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...extra});res.end(JSON.stringify(value));}
 async function body(req){let size=0;const parts=[];for await(const chunk of req){size+=chunk.length;if(size>8192)throw new Error('Request too large');parts.push(chunk);}try{return JSON.parse(Buffer.concat(parts).toString());}catch{throw new Error('Invalid JSON');}}
 const digest=s=>createHash('sha256').update(s).digest();
-export async function createApp({store,adminPassword=process.env.ADMIN_PASSWORD||'',production=process.env.NODE_ENV==='production',origin=process.env.PUBLIC_ORIGIN||''}={}){
+export async function createApp({store,tokenConfig,adminPassword=process.env.ADMIN_PASSWORD||'',production=process.env.NODE_ENV==='production',origin=process.env.PUBLIC_ORIGIN||''}={}){
+  const publicTokenConfig=tokenConfig===undefined?await readTokenConfig():normalizeTokenConfig(tokenConfig);
   store ||= await makeStore();
   const configured=adminPassword.length>=12;
   const sessions=new Map(), failures=new Map();
@@ -27,6 +29,7 @@ export async function createApp({store,adminPassword=process.env.ADMIN_PASSWORD|
     try{
       const u=new URL(req.url,'http://localhost');
       if(u.pathname==='/health'&&method==='GET'){await store.health();return send(res,200,{status:'ok',database:store.backend});}
+      if(u.pathname==='/api/config'&&method==='GET')return send(res,200,publicTokenConfig);
       if(u.pathname==='/api/links'&&method==='GET'){const rows=await store.list();return send(res,200,rows.map(({clicks,...l})=>l));}
       if(u.pathname.startsWith('/go/')&&method==='GET'){
         const id=u.pathname.slice(4);
