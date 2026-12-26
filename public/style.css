@@ -28,12 +28,20 @@
 /* Final visual layout: images rendered in HTML, CSS delivered inline with the page. */
 .hero{grid-template-columns:minmax(0, .90fr) minmax(0, 1.1fr);align-items:stretch}
 .hero-content{padding-right:8px}
-.hero-art.art-motion{position:relative;inset:auto;min-width:0;min-height:0;isolation:isolate;overflow:hidden;background:#080e15;align-self:stretch}
-.hero-art.art-motion::before{content:"";position:absolute;inset:-25px;background:linear-gradient(90deg,#12171c,transparent 55%),url('/art/hero.webp') center / cover no-repeat;opacity:.32;filter:blur(20px)}
-.hero-art.art-motion::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,#12171c 0%,#12171c40 9%,transparent 23%)}
+/* The cinema render is a light layer, not a second rectangular panel. */
+.hero-art.art-motion{position:absolute;inset:0 0 0 38%;min-width:0;min-height:0;overflow:hidden;background:transparent;mix-blend-mode:screen;isolation:auto;align-self:stretch}
+.hero-art.art-motion::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 63% 70%,#1a578044 0%,#123b5422 28%,transparent 66%);pointer-events:none}
+
 .cinematic-art{display:block;width:100%;height:100%;max-width:100%;position:absolute;inset:0;object-fit:cover;transform:translate3d(var(--art-x,0px),var(--art-y,0px),0) scale(1.015);transition:transform .65s cubic-bezier(.19,1,.22,1),filter .3s}
-.hero-art.art-motion .hero-image{width:100%;height:100%;object-fit:contain;object-position:center center;transform:translate3d(var(--art-x,0px),var(--art-y,0px),0) scale(1);max-height:100%}
+.hero-art.art-motion .hero-image{inset:0 0 0 8%;margin:auto;width:auto;height:100%;max-width:none;max-height:100%;object-fit:contain;object-position:center;filter:contrast(1.05) saturate(1.04);transform:translate3d(var(--art-x,0px),var(--art-y,0px),0) scale(1);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 29%,#000 87%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 5%,#000 80%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 0%,#000 29%,#000 87%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 5%,#000 80%,transparent 100%);
+  mask-composite:intersect;
+}
 .hero-art:hover .hero-image{transform:translate3d(var(--art-x,0px),var(--art-y,0px),0) scale(1.025)}
+.hero-art.art-motion .art-glint{inset:37% 7% 0 30%;background:radial-gradient(ellipse at 49% 62%,#289dff25 0%,#289dff0b 35%,transparent 65%);opacity:.7;animation:hero-energy 6s ease-in-out infinite}
+@keyframes hero-energy{0%,100%{opacity:.35}50%{opacity:.9}}
 .art-glint{position:absolute;inset:0;pointer-events:none;opacity:.5;z-index:1;background:linear-gradient(116deg,transparent 30%,#b4e7ff0b 44%,#83cfff17 50%,transparent 61%);background-size:230% 100%;animation:art-light 9s ease-in-out infinite}
 @keyframes art-light{0%,100%{background-position:100% 0}50%{background-position:0 0}}
 .product-card.art-motion{isolation:isolate;display:flex;flex-direction:column;justify-content:flex-start;background:#11161d;overflow:hidden;min-height:0}
@@ -52,5 +60,5 @@
 @media(min-width:901px) and (max-height:900px){.product-card.art-motion .cinematic-visual{height:clamp(108px,15vh,145px)}.product-card.art-motion .card-content{min-height:62px;padding:10px 14px}}
 @media(min-width:901px) and (max-height:770px){.hero-content{padding-top:14px;padding-bottom:14px}.hero h1{font-size:clamp(32px,3.8vw,48px)}.hero p{margin-bottom:10px}.product-card.art-motion .cinematic-visual{height:clamp(107px,16vh,127px)}.product-card.art-motion .card-content{min-height:58px;padding:9px 13px}}
 @media(max-width:900px){.product-card.art-motion .card-content{grid-template-columns:1fr auto}.product-card.art-motion .card-actions{gap:4px}}
-@media(max-width:620px){.hero-art.art-motion{position:relative;inset:auto;height:220px;order:1}.hero-art.art-motion::after{background:linear-gradient(0deg,#12171c 0%,#12171c22 20%,transparent 40%)}.hero-art.art-motion .hero-image{object-fit:contain}.hero-content{order:2}.product-card.art-motion .cinematic-visual{height:clamp(130px,35vw,180px)}.product-card.art-motion .card-content{padding:14px;min-height:69px}}
+@media(max-width:620px){.hero-art.art-motion{position:relative;inset:auto;height:clamp(170px,55vw,235px);order:1}.hero-art.art-motion .hero-image{inset:0 0 0 -18%;width:min(115%,430px);height:auto;max-height:100%;object-fit:contain}.hero-art.art-motion .art-glint{inset:35% 12% 0 12%}.hero-content{order:2}.product-card.art-motion .cinematic-visual{height:clamp(130px,35vw,180px)}.product-card.art-motion .card-content{padding:14px;min-height:69px}}
 @media(prefers-reduced-motion:reduce){.cinematic-art,.hero-art:hover .hero-image,.product-card.art-motion:hover .cinematic-art{transform:none!important}.art-glint{animation:none!important}}

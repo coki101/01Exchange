@@ -17,3 +17,16 @@ test('All four original WebP graphics are served with valid binary MIME and the 
   assert.equal((await fetch(base+'/art-motion-v3.js')).status,200);
  }finally{await new Promise(r=>app.close(r));}
 });
+
+test('Hero artwork is composited into the shared hero background instead of a separate rectangular panel',async()=>{
+ const app=await createApp({store:await makeStore({file:':memory:'})});
+ app.listen(0,'127.0.0.1');await once(app,'listening');
+ try{
+  const html=await(await fetch('http://127.0.0.1:'+app.address().port+'/')).text();
+  assert.match(html,/\.hero-art\.art-motion\{position:absolute;[^}]*background:transparent;mix-blend-mode:screen/);
+  assert.match(html,/mask-composite:intersect/);
+  assert.match(html,/mask-image:linear-gradient\(90deg,transparent 0%/);
+  assert.match(html,/class="cinematic-art hero-image"/);
+  assert.doesNotMatch(html,/\.hero-art\.art-motion\{[^}]*background:#080e15/);
+ }finally{await new Promise(r=>app.close(r));}
+});
