@@ -1,0 +1,15 @@
+const $=s=>document.querySelector(s);
+const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
+async function api(url,method='GET',data){const r=await fetch(url,{method,headers:method==='GET'?{}:{'Content-Type':'application/json'},...(data!==undefined?{body:JSON.stringify(data)}:{})});const value=await r.json();if(!r.ok)throw Error(value.error||'Request failed');return value;}
+function msg(id,text,error=false){const e=$(id);e.textContent=text;e.classList.toggle('error',error);}
+let links=[],selected=null;
+async function load(){links=await api('/api/admin/links');$('#active-count').textContent=links.filter(l=>l.enabled).length;$('#click-count').textContent=links.reduce((n,l)=>n+l.clicks,0);const list=$('#editor');list.replaceChildren();for(const l of links){const row=el('div','editor-row');const info=el('div');info.append(el('h3','',l.name+(l.enabled?'':' · Disabled')),el('p','',l.url),el('p','',l.category+' · Position '+l.position+' · '+l.clicks+' redirects'));const b=el('button','secondary','Edit');b.type='button';b.onclick=()=>openEditor(l);row.append(info,b);list.append(row);}}
+const form=$('#edit-form');
+function openEditor(l){selected=l?.id||null;$('#editor-title').textContent=l?'Edit '+l.name:'Add destination';form.hidden=false;for(const n of ['name','url','description','category','position'])form.elements[n].value=l?.[n]??({name:'',url:'',description:'',category:'product',position:links.length?Math.max(...links.map(x=>x.position))+1:0}[n]);form.elements.enabled.checked=l?.enabled??true;form.elements.name.focus();form.scrollIntoView({block:'nearest',behavior:'smooth'});}
+async function initialize(){try{const s=await api('/api/admin/session');$('#loading').hidden=true;$('#setup').hidden=s.configured;$('#login').hidden=!s.configured||s.authenticated;$('#manage').hidden=!s.authenticated;if(s.authenticated){$('#db-type').textContent=s.database==='postgresql'?'PostgreSQL':'SQLite';await load();}}catch(e){$('#loading').textContent=e.message;}}
+$('#login-form').onsubmit=async e=>{e.preventDefault();try{await api('/api/admin/login','POST',{password:e.target.elements.password.value});e.target.reset();msg('#login-message','');await initialize();}catch(err){msg('#login-message',err.message,true);}};
+$('#logout').onclick=async()=>{try{await api('/api/admin/logout','POST',{});form.hidden=true;await initialize();}catch(e){msg('#message',e.message,true);}};
+$('#new-link').onclick=()=>openEditor();
+$('#cancel').onclick=()=>{form.hidden=true;selected=null;};
+form.onsubmit=async e=>{e.preventDefault();const f=form.elements;const data={name:f.name.value,url:f.url.value,description:f.description.value,category:f.category.value,position:Number(f.position.value),enabled:f.enabled.checked};try{await api('/api/admin/links'+(selected?'/'+selected:''),selected?'PUT':'POST',data);form.hidden=true;msg('#message','Changes saved.');await load();}catch(err){msg('#message',err.message,true);}};
+initialize();

@@ -1,0 +1,32 @@
+# o1.exchange
+
+Dashboard web de accesos oficiales a o1.exchange (Website, Launchpad, Trading App, X, Discord y Telegram). No es un exchange adicional ni ejecuta operaciones financieras.
+
+## Ejecutar
+Requiere Node.js 24 (Node 22.13+ compatible).
+```bash
+npm ci
+npm test
+npm run check
+npm start
+```
+Abre http://localhost:3000. Para desarrollo local, SQLite guarda datos en `data/o1.sqlite`. Para administración, configura `ADMIN_PASSWORD` (mínimo 12 caracteres) y reinicia. No hay credenciales por defecto.
+
+## Arquitectura
+- HTTP Node.js: API real, redirecciones 302 registradas, autenticación de administrador con sesión aleatoria HttpOnly y SameSite, validación de origen y límite de intentos.
+- PostgreSQL por `DATABASE_URL` (recomendado en producción); SQLite es una alternativa de desarrollo, no persistencia durable en un servicio Render gratuito.
+- Three.js: geometrías 3D originales, superficies metálicas, iluminación, entorno de reflexión, partículas y animación por puntero; figuras abstractas, globo, cohete y velas decorativas. Las velas no representan precios reales.
+- UI responsive, respeto a movimiento reducido, alternativa no-WebGL, copia de enlaces y navegación a destinos oficiales.
+- Contador de redirecciones (no de usuarios únicos), privado en /admin.
+
+## Render
+El Dockerfile ejecuta el servidor en el puerto de entorno PORT (10000 por defecto). Servicio web, no static site. Configura:
+- DATABASE_URL: cadena PostgreSQL con TLS; no incluir en git.
+- ADMIN_PASSWORD: secreto de al menos 12 caracteres. Se recomienda 24+ caracteres aleatorios.
+- PUBLIC_ORIGIN: URL pública exacta sin barra final (por ejemplo `https://zero1exchange.onrender.com`).
+- Health: GET /health.
+La primera ejecución crea la tabla y los seis enlaces de forma idempotente. Deshabilitar un enlace conserva el historial y lo excluye del dashboard y de las redirecciones.
+
+## Seguridad y validación
+`npm test`: rutas, nueve recursos, destinos exactos, registro de redirecciones, acceso privado, logout, origen, validación URL, persistencia tras reinicio y ausencia de contraseña por defecto. El servidor no guarda los IP de visitantes en la base de datos. Sesiones de administrador expiran a 8 h y al reiniciar.
+El acabado visual debe comprobarse en navegador con GPU y dispositivos reales. No se afirma calidad AAA certificada ni tiempos de frame concretos sin medición.
